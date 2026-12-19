@@ -1,1 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprint Ultimate — Class 10 Board Prep App</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --secondary: #0ea5e9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --soft: #eef2ff;
+    }
+    body.dark {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --soft: #312e81;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1050px; margin: 0 auto; transition: 0.25s; }
+
+    /* Top Banner */
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 50%, #0284c7 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.22);
+    }
+    .brand h1 { font-size: 1.55rem; font-weight: 800; }
+    .brand p { font-size: 0.86rem; opacity: 0.92; margin-top: 4px; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge-box { background: rgba(255,255,255,0.16); padding: 8px 13px; border-radius: 12px; text-align: center; min-width: 78px; }
+    .badge-box strong { display: block; font-size: 1.15rem; }
+    .badge-box span { font-size: 0.7rem; text-transform: uppercase; opacity: 0.9; }
+    .icon-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 12px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+
+    /* Main Navigation Bar */
+    .nav-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+    .nav-btn {
+      flex: 1; min-width: 130px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;
+    }
+    .nav-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(79,70,229,0.25); }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Buttons & Inputs */
+    button { cursor: pointer; border: none; border-radius: 9px; padding: 9px 14px; font-weight: 600; font-size: 0.86rem; transition: 0.15s; }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-soft { background: var(--soft); color: var(--primary); }
+    body.dark .btn-soft { color: #c7d2fe; }
+    .btn-green { background: #d1fae5; color: #065f46; }
+    .btn-red { background: #fee2e2; color: #b91c1c; }
+    select, input[type="text"], input[type="date"], textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--bg); color: var(--text); font-size: 0.88rem; margin-bottom: 10px;
+    }
+
+    /* Timer */
+    .timer-modes { display: flex; gap: 6px; margin-bottom: 10px; }
+    .t-mode { flex: 1; background: var(--bg); color: var(--muted); padding: 7px; font-size: 0.8rem; }
+    .t-mode.active { background: var(--primary); color: white; }
+    .clock { font-size: 3.4rem; font-weight: 800; text-align: center; color: var(--primary); margin: 10px 0; font-variant-numeric: tabular-nums; }
+    .clock-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+
+    /* Smart Suggestion Box */
+    .smart-box { background: linear-gradient(135deg, var(--soft), var(--bg)); border: 1px dashed var(--primary); padding: 14px; border-radius: 12px; margin-bottom: 12px; }
+    .smart-box p { font-size: 0.9rem; margin: 6px 0 10px; font-weight: 600; }
+
+    /* Mastery Progress */
+    .m-item { margin-bottom: 10px; }
+    .m-label { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 700; margin-bottom: 4px; }
+    .progress-track { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--green)); transition: width 0.3s; }
+
+    /* Syllabus */
+    .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .sub-tab { padding: 7px 13px; border-radius: 20px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-size: 0.83rem; }
+    .sub-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .part-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .part-title { font-weight: 700; color: var(--primary); font-size: 0.92rem; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .ch-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .ch-row:last-child { border-bottom: none; }
+    .ch-left { display: flex; align-items: center; gap: 9px; flex: 1; }
+    .ch-left input { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; }
+    .ch-left input:checked + label { text-decoration: line-through; color: var(--muted); }
+    .ch-status { width: auto; margin: 0; padding: 4px 8px; font-size: 0.76rem; }
+
+    /* Flashcards & Quiz */
+    .flashcard {
+      background: linear-gradient(135deg, var(--soft), var(--bg)); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px 16px; min-height: 150px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center; cursor: pointer; margin-bottom: 10px;
+    }
+    .quiz-opt { width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 9px; }
+    .quiz-opt:hover { border-color: var(--primary); }
+    .quiz-opt.correct { background: #d1fae5; color: #065f46; border-color: #10b981; }
+    .quiz-opt.wrong { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+
+    /* Goals & Toast */
+    .goal-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 9px 12px; border-radius: 9px; margin-bottom: 7px; font-size: 0.88rem; }
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: white; padding: 12px 18px;
+      border-radius: 12px; font-weight: 600; font-size: 0.88rem; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      display: none; z-index: 999;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 12px 0 24px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>⚡ StudySprint Ultimate</h1>
+      <p id="rankText">Level 1 • Exam Starter (0 XP) 🔥 1-Day Streak</p>
+    </div>
+    <div class="stats-row">
+      <div class="badge-box"><strong id="daysLeft">--</strong><span>Days Left</span></div>
+      <div class="badge-box"><strong id="sprintCount">0</strong><span>Sprints</span></div>
+      <div class="badge-box"><strong id="syllabusPct">0%</strong><span>Ready</span></div>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+    </div>
+  </header>
+
+  <!-- Simple 4-Tab Navigation -->
+  <div class="nav-bar">
+    <button class="nav-btn active" onclick="switchView('home', this)">🏠 Focus & Dashboard</button>
+    <button class="nav-btn" onclick="switchView('syllabus', this)">📚 Class 10 Syllabus</button>
+    <button class="nav-btn" onclick="switchView('practice', this)">🧠 Flashcards & Quiz</button>
+    <button class="nav-btn" onclick="switchView('planner', this)">📝 Targets & Notes</button>
+  </div>
+
+  <!-- VIEW 1: FOCUS & DASHBOARD -->
+  <div id="view-home" class="view-section active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>⏱️ Pomodoro Focus Timer</h2>
+        <div class="timer-modes">
+          <button class="t-mode active" id="m25" onclick="setMode(25, 'm25')">25m Sprint</button>
+          <button class="t-mode" id="m45" onclick="setMode(45, 'm45')">45m Deep</button>
+          <button class="t-mode" id="m5" onclick="setMode(5, 'm5')">5m Break</button>
+        </div>
+        <select id="timerSubject">
+          <option>Mathematics</option>
+          <option>Science — Physics</option>
+          <option>Science — Chemistry</option>
+          <option>Science — Biology</option>
+          <option>SST — History</option>
+          <option>SST — Geography</option>
+          <option>SST — Civics & Economics</option>
+          <option>English</option>
+          <option>Hindi</option>
+          <option>Beauty & Wellness</option>
+        </select>
+        <div class="clock" id="clockText">25:00</div>
+        <div class="clock-btns">
+          <button class="btn-primary" onclick="startTimer()">▶ Start</button>
+          <button class="btn-soft" onclick="pauseTimer()">⏸ Pause</button>
+          <button class="btn-red" onclick="resetTimer()">↺ Reset</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-green" style="flex:1;" onclick="finishSprint()">✓ Complete Sprint (+50 XP)</button>
+          <button class="btn-soft" id="noiseBtn" onclick="toggleNoise()">🎧 Focus Rain: Off</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>🎯 Smart Study Recommender</h2>
+          <div class="smart-box">
+            <small style="color:var(--primary); font-weight:700;">NEXT BEST TOPIC FOR YOU</small>
+            <p id="smartPickText">Click below to pick a high-priority chapter!</p>
+            <button class="btn-primary" onclick="pickNextTopic()">🎲 Pick Next Topic</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem;">
+            <span>Target Board Exam Date:</span>
+            <input type="date" id="examDate" style="width:auto; margin:0; padding:5px 8px;" onchange="saveDate()" />
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📊 Subject Mastery Overview</h2>
+          <div id="masteryBars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: CLASS 10 SYLLABUS -->
+  <div id="view-syllabus" class="view-section">
+    <div class="card">
+      <h2>📚 Class 10 Complete Syllabus & Sub-parts</h2>
+      <div class="sub-tabs" id="subjectTabs"></div>
+      <input type="text" id="searchBox" placeholder="🔍 Search any chapter in this subject..." oninput="renderSyllabus()" />
+      <div id="syllabusList"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: FLASHCARDS & MINI QUIZ -->
+  <div id="view-practice" class="view-section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>🃏 Quick Revision Flashcards <span id="fcCount" style="font-size:0.8rem; color:var(--muted);">1/6</span></h2>
+        <div class="flashcard" onclick="flipCard()">
+          <small id="fcSub" style="color:var(--primary); font-weight:700; margin-bottom:8px;">MATHS</small>
+          <div id="fcBody" style="font-size:1.05rem; font-weight:700;">Tap to flip</div>
+          <small style="color:var(--muted); margin-top:12px;">(Tap card to flip Q / A)</small>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:space-between;">
+          <button class="btn-soft" onclick="prevCard()">← Prev</button>
+          <button class="btn-soft" onclick="toggleNewCard()">+ Add Card</button>
+          <button class="btn-primary" onclick="nextCard()">Next →</button>
+        </div>
+        <div id="newCardForm" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <input type="text" id="inSub" placeholder="Subject (e.g., Science)" />
+          <input type="text" id="inQ" placeholder="Question / Formula Name" />
+          <input type="text" id="inA" placeholder="Answer" />
+          <button class="btn-primary" style="width:100%;" onclick="addFlashcard()">Save Card</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>⚡ 1-Minute Board MCQ Challenge</h2>
+        <p id="quizSub" style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-bottom:6px;">SCIENCE</p>
+        <p id="quizQ" style="font-weight:700; font-size:0.98rem; margin-bottom:12px;">Loading question...</p>
+        <div id="quizOptions"></div>
+        <button class="btn-soft" style="width:100%; margin-top:6px;" onclick="nextQuiz()">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: TARGETS & SCRATCHPAD -->
+  <div id="view-planner" class="view-section">
+    <div class="grid-2">
+      <div class="card">
+        <h2>✅ Today's Micro-Targets (+15 XP each)</h2>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <input type="text" id="goalInput" placeholder="e.g., Practice 10 Trigonometry questions" style="margin:0;" />
+          <button class="btn-primary" onclick="addGoal()">Add</button>
+        </div>
+        <div id="goalList"></div>
+      </div>
+
+      <div class="card">
+        <h2>📝 Formula & Mistake Scratchpad</h2>
+        <textarea id="notesBox" rows="8" placeholder="Write important formulas, Hindi grammar rules, or mistakes to avoid..." oninput="saveNotes()"></textarea>
+        <small style="color:var(--muted);">✓ Auto-saved in your browser</small>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">🎉 +50 XP Earned!</div>
+
+  <footer>
+    StudySprint Ultimate • Built for Ignite AI Buildathon (IAIB) • Works 100% offline in your browser
+  </footer>
+
+  <script>
+    const syllabusData = {
+      "Mathematics": {
+        "Algebra & Number Systems": ["Real Numbers", "Polynomials", "Pair of Linear Equations", "Quadratic Equations", "Arithmetic Progressions"],
+        "Geometry, Trig & Mensuration": ["Triangles", "Coordinate Geometry", "Introduction to Trigonometry", "Applications of Trigonometry", "Circles", "Areas Related to Circles", "Surface Areas & Volumes"],
+        "Statistics & Probability": ["Statistics", "Probability"]
+      },
+      "Science": {
+        "Physics": ["Light - Reflection & Refraction", "Human Eye & Colourful World", "Electricity", "Magnetic Effects of Electric Current"],
+        "Chemistry": ["Chemical Reactions & Equations", "Acids, Bases & Salts", "Metals & Non-metals", "Carbon & its Compounds"],
+        "Biology": ["Life Processes", "Control & Coordination", "How do Organisms Reproduce?", "Heredity", "Our Environment"]
+      },
+      "SST": {
+        "History": ["Rise of Nationalism in Europe", "Nationalism in India", "Making of a Global World", "Print Culture & Modern World"],
+        "Geography": ["Resources & Development", "Forest & Wildlife", "Water Resources", "Agriculture", "Minerals & Energy Resources", "Manufacturing Industries"],
+        "Civics & Economics": ["Power Sharing & Federalism", "Gender, Religion & Caste", "Political Parties & Outcomes", "Development & Sectors", "Money & Credit", "Globalisation"]
+      },
+      "English": {
+        "First Flight": ["A Letter to God", "Nelson Mandela", "Two Stories about Flying", "From the Diary of Anne Frank", "Glimpses of India", "Madam Rides the Bus", "The Sermon at Benares", "The Proposal"],
+        "Footprints Without Feet": ["A Triumph of Surgery", "The Thief's Story", "The Midnight Visitor", "A Question of Trust", "Footprints Without Feet", "The Making of a Scientist", "The Necklace", "Bholi", "The Book That Saved the Earth"],
+        "Grammar & Writing": ["Tenses & Modals", "Subject-Verb Concord", "Reported Speech", "Formal Letter & Analytical Paragraph"]
+      },
+      "Hindi": {
+        "Sparsh (स्पर्श)": ["साखी (कबीर)", "पद (मीरा)", "मनुष्यता", "पर्वत प्रदेश में पावस", "तोप", "कर चले हम फ़िदा", "बड़े भाई साहब", "डायरी का एक पन्ना", "तताँरा-वामीरो कथा", "अब कहाँ दूसरे के दुख से दुखी होने वाले"],
+        "Sanchayan (संचयन)": ["हरिहर काका", "सपनों के-से दिन", "टोपी शुक्ला"],
+        "Vyakaran (व्याकरण)": ["पदबंध", "रचना के आधार पर वाक्य रूपांतरण", "समास", "मुहावरे"]
+      },
+      "Beauty & Wellness": {
+        "Core Modules": ["Basic Skincare & Skin Analysis", "Manicure & Pedicure Procedures", "Hair Care & Basic Styling", "Salon Hygiene, Safety & Customer Service"]
+      }
+    };
+
+    const defaultCards = [
+      { sub: "Mathematics", q: "Discriminant (D) of ax² + bx + c = 0?", a: "D = b² - 4ac (If D > 0: two distinct real roots)" },
+      { sub: "Physics", q: "SI Unit of Electric Power & Resistance?", a: "Power: Watt (W) | Resistance: Ohm (Ω)" },
+      { sub: "Chemistry", q: "pH range of Acids and Bases?", a: "Acids: < 7 | Neutral: 7 | Bases: > 7" },
+      { sub: "SST", q: "Who led the Bardoli Satyagraha (1928)?", a: "Sardar Vallabhbhai Patel" },
+      { sub: "English", q: "Who is the author of 'A Triumph of Surgery'?", a: "James Herriot" },
+      { sub: "Hindi", q: "'हरिहर काका' पाठ के लेखक कौन हैं?", a: "मिथिलेश्वर" }
+    ];
+
+    const quizBank = [
+      { sub: "MATHEMATICS", q: "If sin A = 1/2, what is the value of cos A (for acute angle A)?", opts: ["√3/2", "1/2", "1", "0"], ans: 0 },
+      { sub: "SCIENCE", q: "Which mirror is used as a rear-view mirror in vehicles?", opts: ["Concave mirror", "Convex mirror", "Plane mirror", "Cylindrical mirror"], ans: 1 },
+      { sub: "SST", q: "In which year did Mahatma Gandhi launch the Civil Disobedience Movement?", opts: ["1920", "1930", "1942", "1919"], ans: 1 },
+      { sub: "ENGLISH", q: "What did Lencho hope for in 'A Letter to God'?", opts: ["A new tractor", "A good harvest and rain", "Gold coins", "A trip to the city"], ans: 1 },
+      { sub: "HINDI", q: "'बड़े भाई साहब' कहानी में लेखक और बड़े भाई साहब की उम्र में कितना अंतर था?", opts: ["2 साल", "3 साल", "5 साल", "7 साल"], ans: 2 }
+    ];
+
+    let app = JSON.parse(localStorage.getItem('studySprintUltimate')) || {
+      sprints: 0, xp: 0, completed: {}, status: {},
+      goals: ["Complete 1 Pomodoro sprint on Maths", "Revise Science chemical reactions"],
+      notes: "Sin²θ + Cos²θ = 1\nV = I × R",
+      cards: defaultCards, examDate: "2027-02-15", dark: false
+    };
+
+    let activeSub = "Mathematics", baseMins = 25, secsLeft = 1500, timerId = null;
+    let cIdx = 0, flipped = false, qIdx = 0, quizAnswered = false;
+    let audioCtx = null, noiseSrc = null, noiseOn = false;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
+    function save() {
+      localStorage.setItem('studySprintUltimate', JSON.stringify(app));
+      refreshStats();
+    }
+
+    function switchView(name, btn) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function refreshStats() {
+      document.getElementById('sprintCount').innerText = app.sprints;
+      const lvl = Math.floor(app.xp / 150) + 1;
+      const ranks = ["Exam Starter", "Focus Builder", "Revision Pro", "Pre-Board Ace", "Board Champion"];
+      document.getElementById('rankText').innerText = `Level ${lvl} • ${ranks[Math.min(lvl - 1, 4)]} (${app.xp} XP) 🔥 Active`;
+
+      document.getElementById('examDate').value = app.examDate;
+      const days = Math.ceil((new Date(app.examDate) - new Date()) / 86400000);
+      document.getElementById('daysLeft').innerText = days > 0 ? days : "0";
+
+      const mDiv = document.getElementById('masteryBars');
+      mDiv.innerHTML = "";
+      let allT = 0, allD = 0;
+
+      Object.keys(syllabusData).forEach(sub => {
+        let sT = 0, sD = 0;
+        Object.values(syllabusData[sub]).forEach(list => list.forEach(ch => {
+          sT++; allT++;
+          if (app.completed[ch]) { sD++; allD++; }
+        }));
+        const pct = sT ? Math.round((sD / sT) * 100) : 0;
+        mDiv.innerHTML += `
+          <div class="m-item">
+            <div class="m-label"><span>${sub}</span><span>${sD}/${sT} (${pct}%)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      });
+      document.getElementById('syllabusPct').innerText = (allT ? Math.round((allD / allT) * 100) : 0) + "%";
+    }
+
+    function pickNextTopic() {
+      let candidates = [];
+      Object.keys(syllabusData).forEach(sub => {
+        Object.keys(syllabusData[sub]).forEach(part => {
+          syllabusData[sub][part].forEach(ch => {
+            if (!app.completed[ch]) candidates.push(`${sub} (${part}): ${ch}`);
+          });
+        });
+      });
+      if (!candidates.length) {
+        document.getElementById('smartPickText').innerText = "🎉 Amazing! You've completed the entire Class 10 syllabus!";
+        return;
+      }
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      document.getElementById('smartPickText').innerText = "👉 " + pick;
+    }
+
+    function saveDate() { app.examDate = document.getElementById('examDate').value; save(); }
+    function toggleTheme() {
+      app.dark = !app.dark;
+      document.body.classList.toggle('dark', app.dark);
+      document.getElementById('themeBtn').innerText = app.dark ? "☀️ Light" : "🌙 Dark";
+      save();
+    }
+
+    /* Timer */
+    function setMode(m, id) {
+      pauseTimer(); baseMins = m; secsLeft = m * 60;
+      document.querySelectorAll('.t-mode').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      drawClock();
+    }
+    function drawClock() {
+      const m = String(Math.floor(secsLeft / 60)).padStart(2, '0');
+      const s = String(secsLeft % 60).padStart(2, '0');
+      document.getElementById('clockText').innerText = `${m}:${s}`;
+    }
+    function startTimer() {
+      if (timerId) return;
+      timerId = setInterval(() => {
+        if (secsLeft > 0) { secsLeft--; drawClock(); }
+        else { pauseTimer(); finishSprint(); resetTimer(); }
+      }, 1000);
+    }
+    function pauseTimer() { clearInterval(timerId); timerId = null; }
+    function resetTimer() { pauseTimer(); secsLeft = baseMins * 60; drawClock(); }
+    function finishSprint() { app.sprints++; app.xp += 50; save(); showToast("🎉 Sprint Complete! +50 XP"); }
+
+    function toggleNoise() {
+      const btn = document.getElementById('noiseBtn');
+      if (!noiseOn) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const buf = audioCtx.createBuffer(1, 2 * audioCtx.sampleRate, audioCtx.sampleRate);
+        const out = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < out.length; i++) {
+          const w = Math.random() * 2 - 1;
+          out[i] = (last + 0.02 * w) / 1.02; last = out[i]; out[i] *= 0.14;
+        }
+        noiseSrc = audioCtx.createBufferSource();
+        noiseSrc.buffer = buf; noiseSrc.loop = true;
+        noiseSrc.connect(audioCtx.destination); noiseSrc.start(0);
+        noiseOn = true; btn.innerText = "🎧 Focus Rain: On";
+      } else {
+        if (noiseSrc) noiseSrc.stop();
+        if (audioCtx) audioCtx.close();
+        noiseOn = false; btn.innerText = "🎧 Focus Rain: Off";
+      }
+    }
+
+    /* Syllabus */
+    function renderSubTabs() {
+      const el = document.getElementById('subjectTabs');
+      el.innerHTML = "";
+      Object.keys(syllabusData).forEach(s => {
+        const b = document.createElement('button');
+        b.className = 'sub-tab' + (s === activeSub ? ' active' : '');
+        b.innerText = s;
+        b.onclick = () => { activeSub = s; document.getElementById('searchBox').value = ""; renderSubTabs(); renderSyllabus(); };
+        el.appendChild(b);
+      });
+    }
+    function renderSyllabus() {
+      const box = document.getElementById('syllabusList');
+      const q = document.getElementById('searchBox').value.toLowerCase();
+      box.innerHTML = "";
+      const parts = syllabusData[activeSub];
+      Object.keys(parts).forEach(p => {
+        const items = parts[p].filter(c => c.toLowerCase().includes(q));
+        if (!items.length) return;
+        const div = document.createElement('div');
+        div.className = 'part-box';
+        div.innerHTML = `<div class="part-title"><span>${p}</span><span>${items.length} chapters</span></div>`;
+        items.forEach(ch => {
+          const done = !!app.completed[ch];
+          const st = app.status[ch] || "Needs Revision";
+          const esc = ch.replace(/'/g, "\\'");
+          div.innerHTML += `
+            <div class="ch-row">
+              <div class="ch-left">
+                <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleCh('${esc}')">
+                <label>${ch}</label>
+              </div>
+              <select class="ch-status" onchange="setChStatus('${esc}', this.value)">
+                <option ${st==='Needs Revision'?'selected':''}>Needs Revision</option>
+                <option ${st==='Practiced'?'selected':''}>Practiced</option>
+                <option ${st==='Board Ready'?'selected':''}>Board Ready</option>
+              </select>
+            </div>`;
+        });
+        box.appendChild(div);
+      });
+    }
+    function toggleCh(ch) {
+      app.completed[ch] = !app.completed[ch];
+      app.xp = Math.max(0, app.xp + (app.completed[ch] ? 20 : -20));
+      if (app.completed[ch]) showToast("✅ Chapter Done! +20 XP");
+      save(); renderSyllabus();
+    }
+    function setChStatus(ch, val) {
+      app.status[ch] = val;
+      if (val === "Board Ready" && !app.completed[ch]) { app.completed[ch] = true; app.xp += 20; showToast("🌟 Board Ready! +20 XP"); }
+      save(); renderSyllabus();
+    }
+
+    /* Flashcards & Quiz */
+    function drawCard() {
+      const c = app.cards[cIdx % app.cards.length];
+      document.getElementById('fcSub').innerText = c.sub.toUpperCase();
+      document.getElementById('fcBody').innerText = flipped ? c.a : c.q;
+      document.getElementById('fcCount').innerText = `${(cIdx % app.cards.length) + 1}/${app.cards.length}`;
+    }
+    function flipCard() { flipped = !flipped; drawCard(); }
+    function nextCard() { cIdx = (cIdx + 1) % app.cards.length; flipped = false; drawCard(); }
+    function prevCard() { cIdx = (cIdx - 1 + app.cards.length) % app.cards.length; flipped = false; drawCard(); }
+    function toggleNewCard() {
+      const f = document.getElementById('newCardForm');
+      f.style.display = f.style.display === 'none' ? 'block' : 'none';
+    }
+    function addFlashcard() {
+      const sub = document.getElementById('inSub').value.trim() || "Class 10";
+      const q = document.getElementById('inQ').value.trim();
+      const a = document.getElementById('inA').value.trim();
+      if (!q || !a) return;
+      app.cards.push({ sub, q, a });
+      cIdx = app.cards.length - 1; flipped = false;
+      document.getElementById('inQ').value = ""; document.getElementById('inA').value = "";
+      toggleNewCard(); save(); drawCard(); showToast("🃏 Flashcard Saved!");
+    }
+
+    function drawQuiz() {
+      quizAnswered = false;
+      const item = quizBank[qIdx % quizBank.length];
+      document.getElementById('quizSub').innerText = item.sub;
+      document.getElementById('quizQ').innerText = item.q;
+      const box = document.getElementById('quizOptions');
+      box.innerHTML = "";
+      item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.innerText = opt;
+        btn.onclick = () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          if (i === item.ans) {
+            btn.classList.add('correct');
+            app.xp += 25; save(); showToast("🎯 Correct! +25 XP");
+          } else {
+            btn.classList.add('wrong');
+            box.children[item.ans].classList.add('correct');
+          }
+        };
+        box.appendChild(btn);
+      });
+    }
+    function nextQuiz() { qIdx++; drawQuiz(); }
+
+    /* Goals & Notes */
+    function renderGoals() {
+      const el = document.getElementById('goalList');
+      el.innerHTML = "";
+      app.goals.forEach((g, i) => {
+        el.innerHTML += `<div class="goal-item"><span>${g}</span><button class="btn-green" style="padding:4px 10px;" onclick="doneGoal(${i})">✓ Done</button></div>`;
+      });
+    }
+    function addGoal() {
+      const inp = document.getElementById('goalInput');
+      if (!inp.value.trim()) return;
+      app.goals.push(inp.value.trim()); inp.value = "";
+      save(); renderGoals();
+    }
+    function doneGoal(i) {
+      app.goals.splice(i, 1); app.xp += 15;
+      save(); renderGoals(); showToast("🎯 Target Completed! +15 XP");
+    }
+    function saveNotes() { app.notes = document.getElementById('notesBox').value; localStorage.setItem('studySprintUltimate', JSON.stringify(app)); }
+
+    // Boot
+    if (app.dark) { document.body.classList.add('dark'); document.getElementById('themeBtn').innerText = "☀️ Light"; }
+    document.getElementById('notesBox').value = app.notes || "";
+    renderSubTabs(); renderSyllabus(); renderGoals(); drawCard(); drawQuiz(); refreshStats();
+  </script>
+</body>
+</html>
 
